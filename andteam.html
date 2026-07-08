@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>&TEAM(앤팀) 선호도 소트</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 400px;
+        }
+        h1 { color: #333; font-size: 24px; margin-bottom: 20px; }
+        .match-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+        }
+        .member-btn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 42%;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .member-btn:hover {
+            background-color: #34495e;
+            transform: scale(1.05);
+        }
+        .vs { font-weight: bold; color: #e74c3c; font-size: 20px; }
+        .progress { color: #7f8c8d; font-size: 14px; }
+        .result-list {
+            text-align: left;
+            margin-top: 20px;
+            padding-left: 20px;
+            font-size: 18px;
+            line-height: 2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>&TEAM(앤팀) 소트</h1>
+    <div id="game-ui">
+        <div class="progress" id="match-count">대결 계산 중...</div>
+        <div class="match-box">
+            <button class="member-btn" id="btn1" onclick="makeChoice(1)">멤버 1</button>
+            <span class="vs">VS</span>
+            <button class="member-btn" id="btn2" onclick="makeChoice(2)">멤버 2</button>
+        </div>
+    </div>
+    <div id="result-ui" style="display: none;">
+        <h2>★ 최종 순위 ★</h2>
+        <ol class="result-list" id="result-list"></ol>
+    </div>
+</div>
+
+<script>
+    // 1. 초기 데이터 선언 (자바 배열과 동일)
+    const members = ["의주", "후마", "케이", "니콜라스", "유마", "죠", "하루아", "타키", "마키"];
+    
+    let rankedList = [members[0]]; // 정렬된 결과를 담을 배열
+    let i = 1;                     // 현재 정렬 중인 멤버의 index (자바의 for문)
+    let low = 0, high = 0, mid = 0; // 이진 탐색용 변수
+    let matchCount = 1;            // 판수 카운트
+
+    // 대결을 시작하거나 다음 대결 세팅
+    function nextMatch() {
+        if (i < members.length) {
+            // 자바의 while(low <= high) 루프 시작 조건 초기화
+            if (low > high) {
+                // 한 멤버의 위치가 결정되면 리스트에 삽입하고 다음 멤버로 이동
+                rankedList.splice(low, 0, members[i]);
+                i++;
+                low = 0;
+                high = rankedList.length - 1;
+                
+                // 모든 멤버 정렬이 다 끝났는지 다시 체크
+                if (i >= members.length) {
+                    showResults();
+                    return;
+                }
+            }
+            
+            mid = Math.floor((low + high) / 2);
+            
+            // 화면 텍스트 업데이트
+            document.getElementById("match-count").innerText = matchCount + "번째 대결";
+            document.getElementById("btn1").innerText = members[i];
+            document.getElementById("btn2").innerText = rankedList[mid];
+        } else {
+            showResults();
+        }
+    }
+
+    // 유저가 버튼을 클릭했을 때 호출되는 함수 (자바의 Scanner 역할)
+    function makeChoice(choice) {
+        matchCount++;
+        if (choice === 1) {
+            high = mid - 1; // 1번(현재 멤버)이 더 좋으면 위쪽 순위 탐색
+        } else {
+            low = mid + 1;  // 2번(기존 멤버)이 더 좋으면 아래쪽 순위 탐색
+        }
+        nextMatch();
+    }
+
+    // 결과 화면 출력
+    function showResults() {
+        document.getElementById("game-ui").style.display = "none";
+        document.getElementById("result-ui").style.display = "block";
+        
+        const resultListHtml = document.getElementById("result-list");
+        resultListHtml.innerHTML = "";
+        
+        rankedList.forEach(member => {
+            const li = document.createElement("li");
+            li.innerText = member;
+            resultListHtml.appendChild(li);
+        });
+    }
+
+    // 첫 게임 시작 세팅
+    low = 0;
+    high = rankedList.length - 1;
+    nextMatch();
+</script>
+
+</body>
+</html>
